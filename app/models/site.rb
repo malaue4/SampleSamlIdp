@@ -1,5 +1,7 @@
 class Site < ApplicationRecord
-  store_accessor(:extra_settings, :organization_name, :organization_display_name, :organization_url)
+  has_one :organization
+
+  accepts_nested_attributes_for :organization
 
   normalizes :signing_certificates, :encryption_certificates, with: proc { |certs|
     Array(certs).filter_map do |cert|
@@ -28,36 +30,20 @@ class Site < ApplicationRecord
       valid_until: 1.hour.from_now,
       cache_duration: 1.hour.iso8601,
       organization: Saml::Metadata::Organization.new(
-        name: { en: organization_name },
-        display_name: { en: organization_display_name },
-        url: { en: organization_url },
+        name: { en: organization.name },
+        display_name: { en: organization.display_name },
+        url: { en: organization.url },
         ),
-      contact_people: [
+      contact_people: organization.contact_people.map do |cp|
         Saml::Metadata::ContactPerson.new(
-          contact_type: "technical",
-          company: organization_name,
-          given_name: name = Faker::Name.first_name,
-          sur_name: lname = Faker::Name.last_name,
-          email_addresses: [ Faker::Internet.email(name: "#{name} #{lname}") ],
-          telephone_numbers: [ Faker::PhoneNumber.cell_phone_in_e164 ],
-          ),
-        Saml::Metadata::ContactPerson.new(
-          contact_type: "support",
-          company: organization_name,
-          given_name: name = Faker::Name.first_name,
-          sur_name: lname = Faker::Name.last_name,
-          email_addresses: [ Faker::Internet.email(name: "#{name} #{lname}") ],
-          telephone_numbers: [ Faker::PhoneNumber.cell_phone_in_e164 ],
-          ),
-        Saml::Metadata::ContactPerson.new(
-          contact_type: "billing",
-          company: organization_name,
-          given_name: name = Faker::Name.first_name,
-          sur_name: lname = Faker::Name.last_name,
-          email_addresses: [ Faker::Internet.email(name: "#{name} #{lname}") ],
-          telephone_numbers: [ Faker::PhoneNumber.cell_phone_in_e164 ],
+          contact_type: cp.contact_type,
+          company: organization.name,
+          given_name: cp.given_name,
+          sur_name: cp.sur_name,
+          email_addresses: cp.email_addresses,
+          telephone_numbers: cp.telephone_numbers,
           )
-      ],
+      end,
       role_descriptors: [
         Saml::Metadata::IdentityProviderSingleSignOnDescriptor.new.tap do |idp|
           idp.name_id_formats = [

@@ -5,11 +5,50 @@
 
   <%= form.text_field :entity_id, help: "The unique identifier for this SAML Identity Provider." %>
 
-  <%= field_set_tag :organization do %>
-    <%= form.text_field :organization_name %>
-    <%= form.text_field :organization_display_name %>
-    <%= form.text_field :organization_url %>
-  <% end %>
+  <div class="card mb-3">
+    <div class="card-body">
+      <%= field_set_tag "Organization" do %>
+        <%= form.fields_for(:organization) do |ff| %>
+          <%= ff.text_field :name %>
+          <%= ff.text_field :display_name %>
+          <%= ff.url_field :url %>
+          <fieldset data-controller="nested-form" data-nested-form-next-index-value="<%= ff.object.contact_people.size %>">
+            <legend>Contact people</legend>
+
+            <table class="table table-sm table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Contact type</th>
+                  <th>Given name</th>
+                  <th>Sur name</th>
+                  <th>Email address</th>
+                  <th>Telephone number</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody data-nested-form-target="list">
+                <%= ff.fields_for(:contact_people) do |fff| %>
+                  <%= render 'contact_person_form_row', f: fff %>
+                <% end %>
+              </tbody>
+              <tfoot>
+              <tr>
+                <td colspan="6">
+                  <button type="button" data-action="nested-form#add">Add row</button>
+                </td>
+              </tr>
+              </tfoot>
+            </table>
+            <template data-nested-form-target="template">
+              <%= ff.fields_for(:contact_people, ContactPerson.new, child_index: "NEW_RECORD") do |fff| %>
+                <%= render "management/sites/contact_person_form_row", f: fff %>
+              <% end %>
+            </template>
+          </fieldset>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
 
   <%# Signing Certificates %>
   <%= form.hidden_field :signing_certificates, value: "", multiple: true %>
@@ -21,7 +60,7 @@
           <div class="card-body border rounded p-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="mb-0">Signing Certificate <%= i + 1 %></h6>
-              <button class="btn btn-sm btn-outline-danger" data-action="cert-list#remove">Remove</button>
+              <button class="btn btn-sm btn-outline-danger" type="button" data-action="cert-list#remove">Remove</button>
             </div>
             <p class="text-muted small">Drag and drop a .crt or .pem file here.</p>
             <%= form.text_area :signing_certificates,
@@ -40,7 +79,7 @@
         <div class="card-body border rounded p-3">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="mb-0" data-cert-index>Signing Certificate %{count}</h6>
-            <button class="btn btn-sm btn-outline-danger" data-action="cert-list#remove">Remove</button>
+            <button class="btn btn-sm btn-outline-danger" type="button" data-action="cert-list#remove">Remove</button>
           </div>
           <p class="text-muted small">Drag and drop a .crt or .pem file here.</p>
           <%= form.text_area :signing_certificates,
@@ -65,7 +104,7 @@
           <div class="card-body border rounded p-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="mb-0">Encryption Certificate <%= i + 1 %></h6>
-              <button class="btn btn-sm btn-outline-danger" data-action="cert-list#remove">Remove</button>
+              <button class="btn btn-sm btn-outline-danger" type="button" data-action="cert-list#remove">Remove</button>
             </div>
             <p class="text-muted small">Drag and drop a .crt or .pem file here.</p>
             <%= form.text_area :encryption_certificates,
@@ -84,7 +123,7 @@
         <div class="card-body border rounded p-3">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="mb-0" data-cert-index>Encryption Certificate %{count}</h6>
-            <button class="btn btn-sm btn-outline-danger" data-action="cert-list#remove">Remove</button>
+            <button class="btn btn-sm btn-outline-danger" type="button" data-action="cert-list#remove">Remove</button>
           </div>
           <p class="text-muted small">Drag and drop a .crt or .pem file here.</p>
           <%= form.text_area :encryption_certificates,

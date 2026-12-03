@@ -5,6 +5,7 @@ module Management
 
     before_action only: %i[show edit update destroy] do
       @site = Site.first_or_initialize
+      @site.build_organization(url: root_url) if @site.organization.nil?
     end
     load_and_authorize_resource singleton: true # through: :parent
 
@@ -50,9 +51,21 @@ module Management
       def site_params
         params.require(:site).permit(
           :entity_id,
-          :organization_name,
-          :organization_display_name,
-          :organization_url,
+          organization_attributes: [
+            :id,
+            :name,
+            :display_name,
+            :url,
+            contact_people_attributes: [
+              :id,
+              :contact_type,
+              :given_name,
+              :sur_name,
+              :_destroy,
+              email_addresses: [],
+              telephone_numbers: [],
+            ]
+          ],
           signing_certificates: [],
           encryption_certificates: [],
         )

@@ -1,0 +1,25 @@
+<%# locals: (f:) -%>
+
+<%= tag.tr(data: { controller: "nested-form-row", nested_form_row_persisted_value: f.object.persisted? }) do %>
+  <td>
+    <%= f.collection_select(:contact_type, ContactPerson.contact_types, :first, :last, floating: true, wrapper_class: "") %>
+  </td>
+  <td>
+    <%= f.text_field(:given_name, floating: true, wrapper_class: "") %>
+  </td>
+  <td>
+    <%= f.text_field(:sur_name, floating: true, wrapper_class: "") %>
+  </td>
+  <td>
+    <%= f.email_field(:email_addresses, multiple: true, floating: true, wrapper_class: "") %>
+  </td>
+  <td>
+    <%= f.telephone_field(:telephone_numbers, multiple: true, floating: true, wrapper_class: "") %>
+  </td>
+  <td>
+    <button type="button" data-action="nested-form-row#remove">Remove</button>
+    <%= f.form_group(:_destroy) do %>
+      <%= f.checkbox(:_destroy, switch: true, data: { nested_form_row_target: "destroy" }) %>
+    <% end %>
+  </td>
+<% end %>

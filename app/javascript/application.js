@@ -2,8 +2,8 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "@popperjs/core"
-import * as bootstrap from "bootstrap"
+import "bootstrap"
 import "chartkick"
 import "Chart.bundle"
 
-Turbo.setFormMode("optin")
+Turbo.config.forms.mode = "optin"

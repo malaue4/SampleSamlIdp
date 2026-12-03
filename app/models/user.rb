@@ -32,10 +32,10 @@ class User < ApplicationRecord
   end
 
   after_create do
-    next if avatar.attached?
+    next if avatar.attached? || !Rails.env.development?
 
     avatar_url = Faker::Avatar.image(slug: username, size: "300x300", format: "png", set: "any", bgset: "any")
-    avatar_io = URI.open(avatar_url)
+    avatar_io = Down.download(avatar_url)
     avatar.attach(io: avatar_io, filename: "avatar.png", content_type: "image/png")
   end
 

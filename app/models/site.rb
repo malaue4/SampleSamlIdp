@@ -3,29 +3,10 @@ class Site < ApplicationRecord
   has_many :site_key_pairs, dependent: :delete_all
 
   accepts_nested_attributes_for :organization
-
-  normalizes :signing_certificates, :encryption_certificates, with: proc { |certs|
-    Array(certs).filter_map do |cert|
-      cert.to_s.strip.presence
-    end
-  }
-
-
-  validate do
-    signing_certificates.each do |it|
-      OpenSSL::X509::Certificate.load(it)
-    rescue StandardError => e
-      errors.add(:signing_certificates, :invalid, message: e.message)
-    end
-    encryption_certificates.each do |it|
-      OpenSSL::X509::Certificate.load(it)
-    rescue StandardError => e
-      errors.add(:encryption_certificates, :invalid, message: e.message)
-    end
-  end
+  accepts_nested_attributes_for :site_key_pairs, allow_destroy: true
 
   def generate_metadata
-    metadata = Saml::Metadata::EntityDescriptor.new(
+    Saml::Metadata::EntityDescriptor.new(
       entity_id: entity_id,
       id: "_#{SecureRandom.uuid}",
       valid_until: 1.hour.from_now,

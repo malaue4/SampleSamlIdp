@@ -27,7 +27,6 @@ Rails.application.routes.draw do
 
   namespace :saml do
     resource :metadata, only: :show
-    get "metadata"
     namespace :sp do # When acting as Service Provider
       get "acs"
       post "acs"
@@ -49,8 +48,6 @@ Rails.application.routes.draw do
   end
 
   namespace :saml do
-    get "metadata" => "idp#show"
-    get "metadata2" => "idp#metadata"
     get "auth" => "idp#new"
     post "auth" => "idp#create"
     match "logout" => "idp#logout", via: %i[get post delete]

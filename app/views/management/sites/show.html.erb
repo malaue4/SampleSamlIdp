@@ -3,7 +3,8 @@
 <% content_for :header do %>
   <div class="d-flex justify-content-between align-items-center w-100">
     <h1 class="h3 mb-0">Site Settings</h1>
-    <div>
+    <div class="hstack gap-2">
+      <%= link_to "View metadata", saml_metadata_path, class: "btn btn-outline-info" %>
       <%= link_to "Edit", { action: :edit }, class: "btn btn-primary" %>
     </div>
   </div>

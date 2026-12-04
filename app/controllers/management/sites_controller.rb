@@ -49,25 +49,34 @@ module Management
 
       # Only allow a list of trusted parameters through.
       def site_params
-        params.require(:site).permit(
-          :entity_id,
-          organization_attributes: [
-            :id,
-            :name,
-            :display_name,
-            :url,
-            contact_people_attributes: [
+        params.expect(
+          site: [
+            :entity_id,
+            organization_attributes: [
               :id,
-              :contact_type,
-              :given_name,
-              :sur_name,
-              :_destroy,
-              email_addresses: [],
-              telephone_numbers: [],
-            ]
-          ],
-          signing_certificates: [],
-          encryption_certificates: [],
+              :name,
+              :display_name,
+              :url,
+              contact_people_attributes: [[
+                :id,
+                :contact_type,
+                :given_name,
+                :sur_name,
+                :_destroy,
+                email_addresses: [],
+                telephone_numbers: [],
+              ]]
+            ],
+            signing_certificates: [],
+            encryption_certificates: [],
+            site_key_pairs_attributes: [[
+              :id,
+              :use,
+              :private_key,
+              :certificate,
+              :_destroy
+            ]]
+          ]
         )
       end
   end

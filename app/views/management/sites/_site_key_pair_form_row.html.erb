@@ -1,0 +1,17 @@
+<%# locals: (ff:) -%>
+
+<%= tag.div data: { controller: "nested-form-row", nested_form_row_persisted_value: ff.object.persisted? } do %>
+  <%= ff.select(:use, options_for_select(SiteKeyPair.uses)) %>
+  <div class="row">
+    <div class="col">
+      <%= ff.text_area(:private_key, rows: 28, class: "font-monospace", style: "font-size: 14px") %>
+    </div>
+    <div class="col">
+      <%= ff.text_area(:certificate, rows: 28, class: "font-monospace", style: "font-size: 14px") %>
+    </div>
+  </div>
+  <button type="button" data-action="nested-form-row#remove">Remove</button>
+  <%= ff.form_group(:_destroy) do %>
+    <%= ff.checkbox(:_destroy, switch: true, data: { nested_form_row_target: "destroy" }) %>
+  <% end %>
+<% end %>

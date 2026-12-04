@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_13_200103) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_220421) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,6 +79,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_200103) do
     t.index ["entity_id"], name: "index_saml_metadata_on_entity_id", unique: true
   end
 
+  create_table "site_key_pairs", force: :cascade do |t|
+    t.bigint "site_id", null: false
+    t.string "use", default: "signing", null: false
+    t.text "certificate", null: false
+    t.text "private_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["site_id"], name: "index_site_key_pairs_on_site_id"
+  end
+
   create_table "sites", force: :cascade do |t|
     t.string "entity_id", null: false
     t.text "signing_certificates", array: true
@@ -117,5 +127,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_200103) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "contact_people", "organizations"
   add_foreign_key "organizations", "sites"
+  add_foreign_key "site_key_pairs", "sites"
   add_foreign_key "user_sessions", "users", on_delete: :cascade
 end

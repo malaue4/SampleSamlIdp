@@ -1,5 +1,6 @@
 class Site < ApplicationRecord
   has_one :organization
+  has_many :site_key_pairs, dependent: :delete_all
 
   accepts_nested_attributes_for :organization
 

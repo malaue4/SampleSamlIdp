@@ -77,4 +77,4 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "saml_idp", "~> 1.0"
+# gem "saml_idp", "~> 1.0"

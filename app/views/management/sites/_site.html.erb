@@ -4,7 +4,76 @@
     <dd class="col-sm-9"><code><%= site.entity_id %></code></dd>
 
     <dt class="col-sm-3">Organization</dt>
-    <dd class="col-sm-9"><code><%= debug site.organization.as_json(include: :contact_people) %></code></dd>
+    <dd class="col-sm-9">
+      <% if site.organization %>
+        <% organization = site.organization %>
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <% [["Name", organization.name, false], ["Display name", organization.display_name, false], ["URL", organization.url, true]].each do |label, values, is_url| %>
+                <div class="col-md-4 mb-3">
+                  <h6 class="text-muted"><%= label %></h6>
+                  <% localized_values = values.is_a?(Hash) ? values : { nil => values } %>
+                  <% if localized_values.values.any?(&:present?) %>
+                    <% localized_values.each do |language, value| %>
+                      <% next if value.blank? %>
+                      <div>
+                        <% if language.present? %><span class="badge bg-light text-dark"><%= language %></span><% end %>
+                        <% if is_url %>
+                          <%= link_to value, value %>
+                        <% else %>
+                          <%= value %>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  <% else %>
+                    <span class="text-muted">None</span>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+
+            <h6 class="text-muted">Contact people</h6>
+            <% if organization.contact_people.present? %>
+              <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Type</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Telephone</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% organization.contact_people.each do |contact_person| %>
+                      <tr>
+                        <td><span class="badge bg-secondary"><%= contact_person.contact_type.humanize %></span></td>
+                        <td><%= [contact_person.given_name, contact_person.sur_name].compact_blank.join(" ") %></td>
+                        <td>
+                          <% contact_person.email_addresses.each do |email| %>
+                            <div><%= mail_to email %></div>
+                          <% end %>
+                        </td>
+                        <td>
+                          <% contact_person.telephone_numbers.each do |telephone| %>
+                            <div><%= link_to telephone, "tel:#{telephone}" %></div>
+                          <% end %>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            <% else %>
+              <p class="text-muted mb-0">No contact people</p>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <span class="text-muted">None</span>
+      <% end %>
+    </dd>
 
     <dt class="col-sm-3">Extra Settings</dt>
     <dd class="col-sm-9">

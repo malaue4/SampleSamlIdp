@@ -3,7 +3,7 @@ class SiteKeyPair < ApplicationRecord
 
   enum :use, {
     signing: "signing",
-    encryption: "encryption",
+    encryption: "encryption"
   }, validate: true
 
   normalizes :private_key, :certificate, with: :strip.to_proc

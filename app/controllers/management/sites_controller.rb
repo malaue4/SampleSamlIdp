@@ -57,25 +57,25 @@ module Management
               :name,
               :display_name,
               :url,
-              contact_people_attributes: [[
+              contact_people_attributes: [ [
                 :id,
                 :contact_type,
                 :given_name,
                 :sur_name,
                 :_destroy,
                 email_addresses: [],
-                telephone_numbers: [],
-              ]]
+                telephone_numbers: []
+              ] ]
             ],
             signing_certificates: [],
             encryption_certificates: [],
-            site_key_pairs_attributes: [[
+            site_key_pairs_attributes: [ [
               :id,
               :use,
               :private_key,
               :certificate,
               :_destroy
-            ]]
+            ] ]
           ]
         )
       end
